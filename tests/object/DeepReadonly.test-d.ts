@@ -124,3 +124,15 @@ type Expected1 = {
 };
 
 type Expected2 = { readonly a: string } | { readonly b: number };
+
+type Cases = [
+  Expect<Equal<DeepReadonly<X1>, Expected1>>,
+  Expect<Equal<DeepReadonly<X2>, Expected2>>,
+  Expect<
+    Equal<
+      DeepReadonly<{ nested?: { name: string } | null }>,
+      { readonly nested?: { readonly name: string } | null }
+    >
+  >,
+  Expect<Equal<DeepReadonly<(value: number) => string>, (value: number) => string>>,
+];

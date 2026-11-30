@@ -7,10 +7,14 @@ import { Push } from '../Push';
 import { Splice } from '../Splice';
 
 type SortAsc<T extends Tuple<number>, R extends Tuple = []> =
-  Length<T> extends 0 ? R : SortAsc<Splice<T, IndexOf<T, Min<T>>, 1>, Push<R, Min<T>>>;
+  Length<T> extends 0
+    ? R
+    : SortAsc<Extract<Splice<T, IndexOf<T, Min<T>>, 1>, Tuple<number>>, Push<R, Min<T>>>;
 
 type SortDesc<T extends Tuple<number>, R extends Tuple = []> =
-  Length<T> extends 0 ? R : SortDesc<Splice<T, IndexOf<T, Max<T>>, 1>, Push<R, Max<T>>>;
+  Length<T> extends 0
+    ? R
+    : SortDesc<Extract<Splice<T, IndexOf<T, Max<T>>, 1>, Tuple<number>>, Push<R, Max<T>>>;
 
 /**
  *
@@ -34,6 +38,8 @@ type SortDesc<T extends Tuple<number>, R extends Tuple = []> =
  *
  */
 
-export type Sort<T extends Tuple<number>, Desc extends boolean = false> = Desc extends true
-  ? SortDesc<T>
-  : SortAsc<T>;
+export type Sort<T extends Tuple<number>, Desc extends boolean = false> = number extends T['length']
+  ? T
+  : Desc extends true
+    ? SortDesc<T>
+    : SortAsc<T>;

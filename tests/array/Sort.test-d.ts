@@ -51,3 +51,9 @@ type cases = [
     >
   >,
 ];
+
+type BroadCases = [
+  Expect<Equal<Sort<number[]>, number[]>>,
+  Expect<Equal<Sort<readonly number[]>, readonly number[]>>,
+  Expect<Equal<Sort<[1.5, -1.2, 1.2]>, [-1.2, 1.2, 1.5]>>,
+];

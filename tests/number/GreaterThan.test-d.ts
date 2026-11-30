@@ -62,3 +62,17 @@ type cases = [
   // @ts-expect-error: 숫자 타입이 아닌 경우
   GreaterThan<undefined, number>,
 ];
+
+type PrecisionCases = [
+  Expect<Equal<GreaterThan<-1, -1>, false>>,
+  Expect<Equal<GreaterThan<1.12, 1.1>, true>>,
+  Expect<Equal<GreaterThan<1.01, 1.02>, false>>,
+  Expect<Equal<GreaterThan<-1.12, -1.1>, false>>,
+  Expect<Equal<GreaterThan<1e99, 1e100>, false>>,
+  Expect<Equal<GreaterThan<2e100, 1e100>, true>>,
+  Expect<Equal<GreaterThan<2e-7, 1e-6>, false>>,
+  Expect<Equal<GreaterThan<2e-8, 0>, true>>,
+  Expect<Equal<GreaterThan<-2e100, -1e100>, false>>,
+  Expect<Equal<GreaterThan<number, 1>, boolean>>,
+  Expect<Equal<GreaterThan<0 | 2, 1>, boolean>>,
+];

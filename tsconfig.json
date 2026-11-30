@@ -15,9 +15,15 @@
     "noEmitOnError": true,
     "moduleResolution": "bundler",
     "declarationMap": false,
-    "skipLibCheck": true,
-    "incremental": true
+    "skipLibCheck": true
   },
-  "include": ["src/"],
-  "exclude": ["node_modules", "tests/", "dist/", "examples/"]
+  "include": [
+    "src/"
+  ],
+  "exclude": [
+    "node_modules",
+    "tests/",
+    "dist/",
+    "examples/"
+  ]
 }

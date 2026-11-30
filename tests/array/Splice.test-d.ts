@@ -40,3 +40,19 @@ type PerformanceTest3 = Splice<LargeArray, 20, 0, LargeInsertArray>;
 type PerformanceTest4 = Splice<LargeArray, 10, 0, LargeInsertArray>;
 // 큰 배열에서 여러 요소 삭제 후 삽입
 type PerformanceTest5 = Splice<LargeArray, 5, 10, LargeInsertArray>;
+
+type InsertionCases = [
+  Expect<Equal<Splice<[], 0, 0, [9]>, [9]>>,
+  Expect<Equal<Splice<[1, 2, 3], 1, 0, [9, 10]>, [1, 9, 10, 2, 3]>>,
+  Expect<Equal<Splice<[1, 2, 3], 3, 1, [9]>, [1, 2, 3, 9]>>,
+  Expect<Equal<Splice<[1, 2, 3], 4, 0, [9]>, [1, 2, 3]>>,
+  Expect<Equal<Splice<[1, 2, 3], -1, 1>, [1, 2, 3]>>,
+  Expect<Equal<Splice<readonly [1, 2], 1, 1, [9]>, readonly [1, 9]>>,
+  Expect<Equal<Splice<string[], 1, 1, [9]>, (string | 9)[]>>,
+];
+
+type PrecisionCases = [
+  Expect<Equal<Splice<[1, 2], 0, 0.5, [9]>, [9, 1, 2]>>,
+  Expect<Equal<Splice<[1, 2], 0, -1, [9]>, [9, 1, 2]>>,
+  Expect<Equal<Splice<[1, 2?], 1, 0, [9]>, (1 | 2 | 9 | undefined)[]>>,
+];

@@ -1,7 +1,3 @@
-import { Extends } from '../../commonness/Extends';
-import { If } from '../../commonness/If';
-import { Tuple } from '../../primitive/Tuple';
-
 /**
  *
  * Make all properties of an object read-only
@@ -23,8 +19,10 @@ import { Tuple } from '../../primitive/Tuple';
  *
  */
 
-export type DeepReadonly<T> = {
-  readonly [k in keyof T]: T[k] extends Record<PropertyKey, any>
-    ? If<Extends<T[k], (...args: Tuple) => unknown>, T[k], DeepReadonly<T[k]>>
-    : T[k];
-};
+export type DeepReadonly<T> = T extends (...args: never[]) => unknown
+  ? T
+  : T extends abstract new (...args: never[]) => unknown
+    ? T
+    : T extends object
+      ? { readonly [K in keyof T]: DeepReadonly<T[K]> }
+      : T;

@@ -1,70 +1,27 @@
-import { GreaterThan } from '../../number/GreaterThan';
 import { Tuple } from '../../primitive/Tuple';
-import { Concat } from '../Concat';
-import { Length } from '../Length';
-import { Push } from '../Push';
+import { MatchReadonly } from '../MatchReadonly';
 
-type SpliceImpl<
+type Remove<
+  T extends Tuple,
+  Count extends number,
+  Removed extends Tuple = [],
+> = Removed['length'] extends Count
+  ? T
+  : T extends readonly [unknown, ...infer Rest]
+    ? Remove<Rest, Count, [...Removed, unknown]>
+    : [];
+
+type SpliceAt<
   T extends Tuple,
   Start extends number,
   Delete extends number,
   Insert extends Tuple,
-  Acc extends Tuple = [],
-  CurrentIndex extends Tuple = [],
-  DeletedCount extends Tuple = [],
-> = T extends readonly [infer First, ...infer Rest]
-  ? // 현재 인덱스가 시작 인덱스와 같은지 확인
-    Length<CurrentIndex> extends Start
-    ? // 삭제할 요소의 수가 삭제한 요소의 수와 같은지 확인
-      Length<DeletedCount> extends Delete
-      ? [...Acc, ...Insert, First, ...Rest]
-      : SpliceImpl<
-          Rest,
-          Start,
-          Delete,
-          Insert,
-          Acc,
-          Push<CurrentIndex, unknown>,
-          Push<DeletedCount, unknown>
-        >
-    : // 현재 인덱스가 시작 인덱스와 같지 않은 경우
-      Length<CurrentIndex> extends number
-      ? // 삭제할 요소의 수가 삭제한 요소의 수와 같은지 확인
-        Length<DeletedCount> extends Delete
-        ? [...Acc, ...Insert, First, ...Rest]
-        : // 삭제할 요소의 수가 삭제한 요소의 수와 같지 않은 경우
-          Length<CurrentIndex> extends Start
-          ? SpliceImpl<
-              Rest,
-              Start,
-              Delete,
-              Insert,
-              Acc,
-              Push<CurrentIndex, unknown>,
-              Push<DeletedCount, unknown>
-            >
-          : // 삭제한 요소의 수가 0인 경우
-            Length<DeletedCount> extends 0
-            ? SpliceImpl<
-                Rest,
-                Start,
-                Delete,
-                Insert,
-                Push<Acc, First>,
-                Push<CurrentIndex, unknown>,
-                DeletedCount
-              >
-            : SpliceImpl<
-                Rest,
-                Start,
-                Delete,
-                Insert,
-                Acc,
-                Push<CurrentIndex, unknown>,
-                Push<DeletedCount, unknown>
-              >
-      : never
-  : Concat<Acc, Insert>;
+  Before extends Tuple = [],
+> = Before['length'] extends Start
+  ? [...Before, ...Insert, ...Remove<T, Delete>]
+  : T extends readonly [infer First, ...infer Rest]
+    ? SpliceAt<Rest, Start, Delete, Insert, [...Before, First]>
+    : Before;
 
 /**
  *
@@ -92,16 +49,39 @@ type SpliceImpl<
  *
  */
 
+type NonNegativeInteger<N extends number> = `${N}` extends `${bigint}`
+  ? `${N}` extends `-${string}`
+    ? never
+    : N
+  : never;
+
+type SpliceOne<
+  T extends Tuple,
+  Start extends number,
+  Delete extends number,
+  Insert extends Tuple,
+> = number extends Start
+  ? MatchReadonly<T, Array<T[number] | Insert[number]>>
+  : [NonNegativeInteger<Start>] extends [never]
+    ? T
+    : number extends T['length'] | Delete
+      ? MatchReadonly<T, Array<T[number] | Insert[number]>>
+      : T extends Required<T>
+        ? MatchReadonly<
+            T,
+            SpliceAt<T, Start, [NonNegativeInteger<Delete>] extends [never] ? 0 : Delete, Insert>
+          >
+        : MatchReadonly<T, Array<T[number] | Insert[number]>>;
+
 export type Splice<
   T extends Tuple,
   Start extends number = 0,
-  Delete extends number = Length<T>,
+  Delete extends number = T['length'],
   Insert extends Tuple = [],
-> =
-  GreaterThan<Start, Length<T>> extends true
-    ? T
-    : Start extends Length<T>
-      ? T
-      : Delete extends 0
-        ? T
-        : SpliceImpl<T, Start, Delete, Insert>;
+> = T extends unknown
+  ? Start extends unknown
+    ? Delete extends unknown
+      ? SpliceOne<T, Start, Delete, Insert>
+      : never
+    : never
+  : never;

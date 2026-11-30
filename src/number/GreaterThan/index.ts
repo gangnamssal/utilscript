@@ -1,46 +1,95 @@
-import { Push, Length } from '../../array';
-import { Reverse } from '../../boolean';
-import { If } from '../../commonness/If';
-import { Extends } from '../../commonness/Extends';
-import { Tuple } from '../../primitive';
-import { ToString } from '../ToString';
+type Digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
+type SmallerDigits = {
+  '0': never;
+  '1': '0';
+  '2': '0' | '1';
+  '3': '0' | '1' | '2';
+  '4': '0' | '1' | '2' | '3';
+  '5': '0' | '1' | '2' | '3' | '4';
+  '6': '0' | '1' | '2' | '3' | '4' | '5';
+  '7': '0' | '1' | '2' | '3' | '4' | '5' | '6';
+  '8': '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7';
+  '9': Exclude<Digit, '9'>;
+};
 
-type NumberToArray<
-  S extends string,
-  T extends Tuple<number> = [],
-> = S extends `${infer Digit extends number}${infer Rest}`
-  ? NumberToArray<Rest, Push<T, Digit>>
-  : S extends `-${infer Digit extends number}${infer Rest}`
-    ? NumberToArray<Rest, Push<T, Digit>>
-    : T;
+type CompareLength<A extends string, B extends string> = A extends `${Digit}${infer ARest}`
+  ? B extends `${Digit}${infer BRest}`
+    ? CompareLength<ARest, BRest>
+    : 'greater'
+  : B extends ''
+    ? 'equal'
+    : 'less';
 
-type CompareDigit<T extends number, U extends number, A extends Tuple = [], B extends Tuple = []> =
-  Length<A> extends T
-    ? Length<B> extends U
-      ? 'equal'
-      : 'less'
-    : Length<B> extends U
-      ? 'greater'
-      : CompareDigit<T, U, Push<A, unknown>, Push<B, unknown>>;
-
-type GreaterThanHelper<
-  T extends number,
-  U extends number,
-  A extends Tuple<number> = NumberToArray<ToString<T>>,
-  B extends Tuple<number> = NumberToArray<ToString<U>>,
-  Index extends Tuple = [],
-> =
-  CompareDigit<Length<A>, Length<B>> extends 'greater'
-    ? true
-    : CompareDigit<Length<A>, Length<B>> extends 'less'
-      ? false
-      : CompareDigit<A[Length<Index>], B[Length<Index>]> extends 'greater'
+type GreaterDigits<
+  A extends string,
+  B extends string,
+> = A extends `${infer AD extends Digit}${infer ARest}`
+  ? B extends `${infer BD extends Digit}${infer BRest}`
+    ? AD extends BD
+      ? GreaterDigits<ARest, BRest>
+      : BD extends SmallerDigits[AD]
         ? true
-        : CompareDigit<A[Length<Index>], B[Length<Index>]> extends 'less'
-          ? false
-          : Length<Push<Index, unknown>> extends Length<A> | Length<B>
-            ? false
-            : GreaterThanHelper<T, U, A, B, Push<Index, unknown>>;
+        : false
+    : AD extends '0'
+      ? GreaterDigits<ARest, ''>
+      : true
+  : false;
+
+type AbsoluteParts<S extends string> = S extends `${infer I}.${infer F}` ? [I, F] : [S, ''];
+
+type GreaterDecimal<
+  A extends string,
+  B extends string,
+  AP extends [string, string] = AbsoluteParts<A>,
+  BP extends [string, string] = AbsoluteParts<B>,
+> =
+  CompareLength<AP[0], BP[0]> extends 'greater'
+    ? true
+    : CompareLength<AP[0], BP[0]> extends 'less'
+      ? false
+      : AP[0] extends BP[0]
+        ? GreaterDigits<AP[1], BP[1]>
+        : GreaterDigits<AP[0], BP[0]>;
+
+type CompareExponent<A extends string, B extends string> = A extends `-${infer AbsA}`
+  ? B extends `-${infer AbsB}`
+    ? GreaterDecimal<AbsB, AbsA>
+    : false
+  : B extends `-${string}`
+    ? true
+    : A extends `+${infer PosA}`
+      ? B extends `+${infer PosB}`
+        ? GreaterDecimal<PosA, PosB>
+        : false
+      : false;
+
+type GreaterMagnitude<A extends string, B extends string> = A extends `${infer AM}e${infer AE}`
+  ? B extends `${infer BM}e${infer BE}`
+    ? AE extends BE
+      ? GreaterDecimal<AM, BM>
+      : CompareExponent<AE, BE>
+    : B extends '0'
+      ? true
+      : AE extends `+${string}`
+        ? true
+        : false
+  : B extends `${string}e${infer BE}`
+    ? A extends '0'
+      ? false
+      : BE extends `-${string}`
+        ? true
+        : false
+    : GreaterDecimal<A, B>;
+
+type Compare<A extends string, B extends string> = A extends B
+  ? false
+  : A extends `-${infer AbsA}`
+    ? B extends `-${infer AbsB}`
+      ? GreaterMagnitude<AbsB, AbsA>
+      : false
+    : B extends `-${string}`
+      ? true
+      : GreaterMagnitude<A, B>;
 
 /**
  *
@@ -67,8 +116,10 @@ type GreaterThanHelper<
  * @link https://www.utilscript.site/docs/usage-number/greater-than
  *
  */
-export type GreaterThan<T extends number, U extends number> = If<
-  Extends<`${T}`, `-${number}`>,
-  If<Extends<`${U}`, `-${number}`>, Reverse<GreaterThanHelper<T, U>>, false>,
-  If<Extends<`${U}`, `-${number}`>, true, GreaterThanHelper<T, U>>
->;
+export type GreaterThan<T extends number, U extends number> = T extends unknown
+  ? U extends unknown
+    ? number extends T | U
+      ? boolean
+      : Compare<`${T}`, `${U}`>
+    : never
+  : never;
