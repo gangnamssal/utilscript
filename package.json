@@ -60,5 +60,10 @@
     }
   },
   "unpkg": "./dist/",
-  "jsdelivr": "./dist/"
+  "jsdelivr": "./dist/",
+  "pnpm": {
+    "overrides": {
+      "tsup>esbuild": "0.28.2"
+    }
+  }
 }
