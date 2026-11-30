@@ -4,7 +4,7 @@
     "name": "Tommy",
     "email": "24691116@naver.com"
   },
-  "version": "0.0.17",
+  "version": "0.0.19",
   "description": "Utility types and functions for TypeScript",
   "homepage": "https://www.utilscript.site/",
   "bugs": {
@@ -36,14 +36,14 @@
   ],
   "license": "MIT",
   "devDependencies": {
-    "@eslint/js": "^9.21.0",
-    "eslint": "^9.21.0",
-    "globals": "^16.0.0",
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^16.5.0",
     "husky": "^9.1.7",
-    "prettier": "^3.5.2",
-    "tsup": "^8.4.0",
-    "typescript": "^5.7.3",
-    "typescript-eslint": "^8.25.0"
+    "prettier": "^3.10.1",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
   },
   "files": [
     "dist/**/*"
